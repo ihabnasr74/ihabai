@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and IHAB AI configuration settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "User email address (owner-private PII)."
+        },
+        "preferredModel": {
+          "type": "string",
+          "enum": ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"],
+          "description": "Preferred Gemini model for text chat."
+        },
+        "thinkingLevel": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Reasoning depth level."
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Zephyr", "Puck", "Charon", "Kore", "Fenrir"],
+          "description": "Preferred Gemini Live voice persona."
+        },
+        "autoMemory": {
+          "type": "boolean",
+          "description": "Whether IHAB AI automatically extracts long-term memories."
+        },
+        "webSearchEnabled": {
+          "type": "boolean",
+          "description": "Whether Google Search grounding is enabled by default."
+        },
+        "dialectTone": {
+          "type": "string",
+          "enum": ["cairo-chill", "cairo-smart", "tech-buddy"],
+          "description": "Egyptian colloquial Arabic conversational tone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "preferredModel", "thinkingLevel", "voiceName", "autoMemory", "webSearchEnabled", "dialectTone", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A persistent chat or voice thread owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner user UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Conversation title."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Preview of the most recent message."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages in the thread."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["chat", "voice"],
+          "description": "Primary interaction mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "title", "lastMessagePreview", "messageCount", "mode", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single message inside a user conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50000
+        },
+        "attachmentNames": {
+          "type": "array",
+          "description": "Bounded list of attached file names (up to 5)."
+        },
+        "sourceUrls": {
+          "type": "array",
+          "description": "Bounded list of cited URLs (up to 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "conversationId", "role", "content", "createdAt"]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "A persistent long-term memory fact or preference remembered for the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["preference", "fact", "project", "relationship"]
+        },
+        "importance": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "sourceConversationId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "content", "category", "importance", "active", "createdAt", "updatedAt"]
+    },
+    "AgentTask": {
+      "title": "AgentTask",
+      "description": "An agentic task proposed by IHAB AI and approved or executed by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "toolName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "executed", "dismissed"]
+        },
+        "resultSummary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "title", "details", "toolName", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-private user profile, PII, and assistant preferences."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User's saved conversation threads."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a specific user conversation."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Long-term memories extracted or saved for the user."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AgentTask" },
+      "description": "User-approved agentic tasks and execution results."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "IHAB AI",
+  "description": "Futuristic Egyptian Arabic AI personal assistant with real-time Gemini Live voice, long-term memory, multimodal document analysis, and agentic tools.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
